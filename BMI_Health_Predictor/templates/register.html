@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block title %}Register | BMI and Health Risk Predictor{% endblock %}
+{% block content %}
+<div class="auth-shell">
+    <div class="row g-0 auth-card overflow-hidden w-100" style="max-width: 1100px;">
+        <div class="col-lg-5 auth-illustration p-4 p-lg-5 d-flex flex-column justify-content-between">
+            <div>
+                <div class="stat-pill mb-4"><span class="glow-dot"></span> Create your profile</div>
+                <h1 class="display-6 fw-bold mb-3">Start your health journey.</h1>
+                <p class="lead mb-4">Register to save BMI history, generate reports, and review personalized health recommendations any time.</p>
+                <div class="soft-panel p-3 mb-3">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="metric-icon"><i class="bi bi-shield-lock-fill"></i></div>
+                        <div>
+                            <div class="fw-bold">Encrypted passwords</div>
+                            <div class="small opacity-75">Password hashing keeps user accounts protected.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="small opacity-75">Your BMI records are linked to one secure profile.</div>
+        </div>
+        <div class="col-lg-7 bg-body p-4 p-lg-5">
+            <h2 class="h3 mb-2">Registration</h2>
+            <p class="text-muted mb-4">Create a new account to access the full platform.</p>
+            <form method="post" class="row g-3">
+                <div class="col-12">
+                    <label class="form-label">Full Name</label>
+                    <input type="text" name="fullname" class="form-control" placeholder="Full name" required>
+                </div>
+                <div class="col-12">
+                    <label class="form-label">Email</label>
+                    <input type="email" name="email" class="form-control" placeholder="you@example.com" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Password</label>
+                    <input type="password" name="password" class="form-control" placeholder="Create password" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Confirm Password</label>
+                    <input type="password" name="confirm_password" class="form-control" placeholder="Confirm password" required>
+                </div>
+                <div class="col-12 d-grid mt-2">
+                    <button type="submit" class="btn btn-primary btn-lg">Create Account</button>
+                </div>
+            </form>
+            <div class="mt-4 text-muted">
+                Already registered? <a href="{{ url_for('login') }}">Login here</a>.
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

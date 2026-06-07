@@ -1,0 +1,168 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard | BMI and Health Risk Predictor{% endblock %}
+{% block content %}
+<div class="hero-panel p-4 p-lg-5 mb-4 fade-in-up">
+    <div class="row align-items-center g-4 position-relative">
+        <div class="col-lg-8">
+            <div class="stat-pill mb-3"><span class="glow-dot"></span> Health overview</div>
+            <h1 class="display-5 fw-bold mb-3">Hi {{ current_user.fullname }}, keep your health trends visible.</h1>
+            <p class="lead text-muted mb-4">Track BMI history, understand your health risk level, and use practical diet and exercise reminders.</p>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{{ url_for('bmi_calculator') }}" class="btn btn-primary btn-lg">New BMI Record</a>
+                <a href="{{ url_for('reports') }}" class="btn btn-outline-primary btn-lg">Open Reports</a>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="section-card p-4">
+                <div class="text-uppercase small text-muted mb-2">Latest BMI</div>
+                {% if latest_record %}
+                <div class="display-5 fw-bold">{{ '%.2f'|format(latest_record.bmi) }}</div>
+                <div class="mt-2">
+                    <span class="badge badge-soft-{{ 'success' if latest_record.health_risk == 'Low Risk' else 'warning' if latest_record.health_risk == 'Moderate Risk' else 'danger' }}">{{ latest_record.health_risk }}</span>
+                </div>
+                <div class="mt-3 text-muted">{{ latest_record.bmi_category }} • {{ latest_record.created_at|format_date }}</div>
+                {% else %}
+                <div class="h4 mb-3">No BMI record yet</div>
+                <p class="text-muted mb-0">Use the calculator to generate your first BMI assessment.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="metric-card h-100">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="text-muted">Total BMI Records</div>
+                    <div class="display-6 fw-bold">{{ total_records }}</div>
+                </div>
+                <div class="metric-icon"><i class="bi bi-journal-text"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="metric-card h-100">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="text-muted">Health Risk Summary</div>
+                    <div class="h4 fw-bold mb-0">{{ risk_counter.get('Low Risk', 0) }} low / {{ risk_counter.get('Moderate Risk', 0) }} moderate / {{ risk_counter.get('High Risk', 0) }} high</div>
+                </div>
+                <div class="metric-icon"><i class="bi bi-activity"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="metric-card h-100">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="text-muted">BMI Category Spread</div>
+                    <div class="h4 fw-bold mb-0">{{ category_counter.get('Normal', 0) }} normal records</div>
+                </div>
+                <div class="metric-icon"><i class="bi bi-pie-chart-fill"></i></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-8">
+        <div class="section-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h2 class="h4 mb-1">BMI History Chart</h2>
+                    <div class="text-muted">Average BMI trend across recorded months</div>
+                </div>
+            </div>
+            <div class="chart-box">
+                <canvas id="monthlyBmiChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="section-card p-4 h-100">
+            <h2 class="h4 mb-3">Quick Health Tips</h2>
+            <div class="vstack gap-3">
+                {% for tip in tips %}
+                <div class="soft-panel p-3">
+                    <div class="d-flex gap-3 align-items-start">
+                        <div class="metric-icon"><i class="bi bi-lightning-charge-fill"></i></div>
+                        <div>
+                            <div class="fw-semibold">Tip {{ loop.index }}</div>
+                            <div class="text-muted small">{{ tip }}</div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="section-card p-4 h-100">
+            <h2 class="h4 mb-3">Health Status Summary</h2>
+            <div class="row g-3">
+                {% for card in summary_cards %}
+                <div class="col-6">
+                    <div class="soft-panel p-3 h-100">
+                        <div class="text-muted small">{{ card.label }}</div>
+                        <div class="display-6 fw-bold text-{{ card.color }}">{{ card.value }}</div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="section-card p-4 h-100">
+            <h2 class="h4 mb-3">Latest Records</h2>
+            {% if records %}
+            <div class="table-responsive table-modern">
+                <table class="table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>BMI</th>
+                            <th>Category</th>
+                            <th>Risk</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for record in records %}
+                        <tr>
+                            <td>{{ record.created_at|format_date }}</td>
+                            <td>{{ '%.2f'|format(record.bmi) }}</td>
+                            <td>{{ record.bmi_category }}</td>
+                            <td>{{ record.health_risk }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-muted mb-0">No saved BMI records yet. Create your first entry to populate the dashboard.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="section-card p-4">
+    <div class="row g-3 align-items-center">
+        <div class="col-md-8">
+            <h2 class="h4 mb-2">Daily wellness reminders</h2>
+            <p class="text-muted mb-0">Drink water regularly, take short walking breaks, and keep your calorie intake aligned with your BMI category.</p>
+        </div>
+        <div class="col-md-4 text-md-end">
+            <div class="stat-pill d-inline-flex">Water intake reminder: 8 glasses</div>
+        </div>
+    </div>
+</div>
+<div id="dashboard-chart-data" class="d-none"
+     data-labels='{{ monthly_labels|tojson }}'
+     data-bmi-values='{{ monthly_bmi|tojson }}'
+     data-category-labels='{{ category_counter.keys()|list|tojson }}'
+     data-category-values='{{ category_counter.values()|list|tojson }}'></div>
+{% endblock %}

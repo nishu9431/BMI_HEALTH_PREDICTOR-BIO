@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Profile | BMI and Health Risk Predictor{% endblock %}
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="section-card p-4 h-100">
+            <div class="stat-pill mb-3"><span class="glow-dot"></span> User profile</div>
+            <h1 class="h3 mb-3">{{ current_user.fullname }}</h1>
+            <p class="text-muted">Manage your account details and keep your BMI history connected to one secure profile.</p>
+            <div class="soft-panel p-3 mb-3">
+                <div class="text-muted small">Email</div>
+                <div class="fw-semibold">{{ current_user.email }}</div>
+            </div>
+            <div class="soft-panel p-3 mb-3">
+                <div class="text-muted small">BMI Records</div>
+                <div class="fw-semibold">{{ records_count }}</div>
+            </div>
+            <div class="soft-panel p-3">
+                <div class="text-muted small">Latest Record</div>
+                <div class="fw-semibold">{% if latest_record %}{{ latest_record.bmi_category }} on {{ latest_record.created_at|format_date }}{% else %}No record yet{% endif %}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="section-card p-4 p-lg-5">
+            <h2 class="h4 mb-3">Update Profile</h2>
+            <form method="post" class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">Full Name</label>
+                    <input type="text" name="fullname" class="form-control" value="{{ current_user.fullname }}" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Email</label>
+                    <input type="email" name="email" class="form-control" value="{{ current_user.email }}" required>
+                </div>
+                <div class="col-12"><hr></div>
+                <div class="col-md-4">
+                    <label class="form-label">Current Password</label>
+                    <input type="password" name="current_password" class="form-control" placeholder="Current password">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">New Password</label>
+                    <input type="password" name="new_password" class="form-control" placeholder="New password">
+                </div>
+                <div class="col-md-4 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

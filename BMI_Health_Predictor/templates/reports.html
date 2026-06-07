@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+{% block title %}Reports | BMI and Health Risk Predictor{% endblock %}
+{% block content %}
+<div class="section-card p-4 p-lg-5 mb-4">
+    <div class="row align-items-center g-3">
+        <div class="col-lg-8">
+            <div class="stat-pill mb-3"><span class="glow-dot"></span> Reports module</div>
+            <h1 class="h3 mb-2">BMI history, filters, and exports</h1>
+            <p class="text-muted mb-0">Search records, filter by date, delete entries, or export the report in PDF or Excel format.</p>
+        </div>
+        <div class="col-lg-4 text-lg-end d-flex flex-wrap gap-2 justify-content-lg-end">
+            <a href="{{ url_for('export_pdf') }}" class="btn btn-outline-primary"><i class="bi bi-filetype-pdf me-1"></i>PDF</a>
+            <a href="{{ url_for('export_excel') }}" class="btn btn-outline-primary"><i class="bi bi-filetype-xlsx me-1"></i>Excel</a>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="metric-card h-100">
+            <div class="text-muted">Total Records</div>
+            <div class="display-6 fw-bold">{{ total_records }}</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="metric-card h-100">
+            <div class="text-muted">Low Risk</div>
+            <div class="display-6 fw-bold text-success">{{ risk_counts.get('Low Risk', 0) }}</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="metric-card h-100">
+            <div class="text-muted">High Risk</div>
+            <div class="display-6 fw-bold text-danger">{{ risk_counts.get('High Risk', 0) }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="section-card p-4 mb-4">
+    <form class="row g-3 align-items-end" method="get">
+        <div class="col-md-4">
+            <label class="form-label">Search</label>
+            <input type="text" name="q" value="{{ query_text }}" class="form-control" placeholder="Search category, risk, or gender">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Start Date</label>
+            <input type="date" name="start_date" value="{{ start_date }}" class="form-control">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">End Date</label>
+            <input type="date" name="end_date" value="{{ end_date }}" class="form-control">
+        </div>
+        <div class="col-md-2 d-grid">
+            <button class="btn btn-primary" type="submit">Filter</button>
+        </div>
+    </form>
+</div>
+
+<div class="section-card p-4 mb-4">
+    <h2 class="h4 mb-3">BMI Category Distribution</h2>
+    <div class="chart-box">
+        {% if total_records > 0 %}
+        <canvas id="categoryChart"></canvas>
+        {% else %}
+        <div class="h-100 d-flex align-items-center justify-content-center text-center text-secondary rounded-4 border border-dashed p-4">
+            <div>
+                <div class="h5 mb-2 text-body">No BMI records yet</div>
+                <div>Create a BMI entry first to see category distribution here.</div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="section-card p-4">
+    <div class="table-responsive table-modern">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Age</th>
+                    <th>Gender</th>
+                    <th>Height</th>
+                    <th>Weight</th>
+                    <th>BMI</th>
+                    <th>Category</th>
+                    <th>Risk</th>
+                    <th>Diet Plan</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in records %}
+                <tr>
+                    <td>{{ record.created_at|format_date }}</td>
+                    <td>{{ record.age }}</td>
+                    <td>{{ record.gender }}</td>
+                    <td>{{ '%.1f'|format(record.height) }} cm</td>
+                    <td>{{ '%.1f'|format(record.weight) }} kg</td>
+                    <td class="fw-bold">{{ '%.2f'|format(record.bmi) }}</td>
+                    <td>{{ record.bmi_category }}</td>
+                    <td>{{ record.health_risk }}</td>
+                    <td style="min-width: 260px;">{{ record.diet_plan }}</td>
+                    <td>
+                        <form method="post" action="{{ url_for('delete_record', record_id=record.id) }}" data-confirm-delete>
+                            <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% if not records %}
+    <div class="text-center py-5 text-muted">No records match the current filter.</div>
+    {% endif %}
+</div>
+<div id="report-chart-data" class="d-none"
+     data-categories='{{ category_counts.keys()|list|tojson }}'
+     data-category-values='{{ category_counts.values()|list|tojson }}'
+     data-risks='{{ risk_counts.keys()|list|tojson }}'
+     data-risk-values='{{ risk_counts.values()|list|tojson }}'></div>
+{% endblock %}
